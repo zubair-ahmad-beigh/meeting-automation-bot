@@ -1,0 +1,99 @@
+# =====================================================
+#  Meeting Automation Bot — .gitignore
+# =====================================================
+
+# ── Secrets & Environment ──────────────────────────
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# ── Python ────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+ENV/
+pip-wheel-metadata/
+*.egg-info/
+dist/
+build/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+MANIFEST
+
+# ── Database / Storage ────────────────────────────
+*.db
+*.sqlite
+*.sqlite3
+meetings.db
+
+# ── Testing / Coverage ────────────────────────────
+.pytest_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.tox/
+.nox/
+nosetests.xml
+pytest.ini
+
+# ── Type Checking ─────────────────────────────────
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pytype/
+.pyre/
+
+# ── IDEs & Editors ────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Logs ──────────────────────────────────────────
+*.log
+logs/
+*.out
+
+# ── OS ────────────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+
+# ── Build artifacts ───────────────────────────────
+*.pyc
+*.pyo
+*.pyd
+__pypackages__/
+celerybeat-schedule
+celerybeat.pid
+
+# ── Distribution / Packaging ──────────────────────
+.Python
+develop-eggs/
+downloads/
+parts/
+sdist/
+var/
+wheels/

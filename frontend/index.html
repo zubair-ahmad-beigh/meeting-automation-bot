@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MeetingBot AI — Turn Meetings into Action</title>
+  <meta name="description" content="Automatically extract action items from meeting transcripts, create Jira tickets, and send Slack summaries using AI." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <!-- FIX: paths corrected to /static/ prefix -->
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════ NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <div class="nav-logo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/>
+        </svg>
+      </div>
+      <span class="nav-title">MeetingBot</span>
+      <span class="nav-badge">AI</span>
+    </div>
+    <div class="nav-links">
+      <a href="/docs" target="_blank" class="nav-link">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        API Docs
+      </a>
+      <a href="#history" class="nav-link" id="historyNavBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="12 8 12 12 14 14"/><path d="M3.05 11a9 9 0 1 1 .5 4"/><polyline points="3 16 3 11 8 11"/></svg>
+        History
+      </a>
+    </div>
+  </nav>
+
+  <!-- ══════════════════════════════════════ HERO -->
+  <section class="hero">
+    <div class="hero-orb hero-orb-1"></div>
+    <div class="hero-orb hero-orb-2"></div>
+    <div class="hero-orb hero-orb-3"></div>
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="hero-badge-dot"></span>
+        Powered by Gemini 2.5 Flash
+      </div>
+      <h1 class="hero-title">
+        Turn Meetings into<br/>
+        <span class="gradient-text">Action, Automatically</span>
+      </h1>
+      <p class="hero-subtitle">
+        Paste your transcript. AI extracts action items, creates Jira tickets,<br/>and posts Slack summaries — in seconds.
+      </p>
+      <div class="hero-pills">
+        <div class="pill">
+          <span class="pill-dot pill-dot--purple"></span>
+          Gemini Extraction
+        </div>
+        <div class="pill">
+          <span class="pill-dot pill-dot--blue"></span>
+          Jira Integration
+        </div>
+        <div class="pill">
+          <span class="pill-dot pill-dot--green"></span>
+          Slack Alerts
+        </div>
+        <div class="pill">
+          <span class="pill-dot pill-dot--amber"></span>
+          Audit Logs
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════ MAIN -->
+  <main class="container">
+
+    <!-- ── Input Card ── -->
+    <section class="card input-card" id="inputSection">
+      <div class="card-header">
+        <div class="card-header-left">
+          <div class="card-icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          </div>
+          <div>
+            <h2 class="card-title">Meeting Transcript</h2>
+            <p class="card-subtitle">Paste your meeting notes or transcript below</p>
+          </div>
+        </div>
+        <button class="btn-ghost" id="loadSampleBtn" title="Load a sample transcript to try">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Load Sample
+        </button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="meetingTitle">Meeting Title</label>
+        <input
+          type="text"
+          id="meetingTitle"
+          class="form-input"
+          placeholder="e.g. Q2 Product Planning Sync"
+          value="Q2 Product Planning — Engineering Sync"
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="transcriptInput">
+          Transcript
+          <span class="char-count" id="charCount">0 / 50,000</span>
+        </label>
+        <textarea
+          id="transcriptInput"
+          class="form-textarea"
+          placeholder="Paste your meeting transcript here...&#10;&#10;Example:&#10;Sarah: We need to fix the payment bug by Friday. Jake, can you handle that?&#10;Jake: Sure, I'll have it done.&#10;Sarah: Great. Priya, update the checkout UI with a loading spinner by Wednesday."
+          rows="14"
+        ></textarea>
+        <div class="textarea-hint">Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to run</div>
+      </div>
+
+      <div class="form-divider"></div>
+
+      <div class="form-group">
+        <label class="form-label" for="apiKeyInput">
+          <span>API Key</span>
+          <span class="label-hint">defaults to dev key</span>
+        </label>
+        <div class="input-with-icon">
+          <svg class="input-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input
+            type="password"
+            id="apiKeyInput"
+            class="form-input form-input--icon"
+            placeholder="X-API-Key (default: dev-secret-key-123)"
+            value="dev-secret-key-123"
+          />
+        </div>
+      </div>
+
+      <div class="action-row">
+        <div class="action-status">
+          <span class="status-dot status-dot--idle" id="statusDot"></span>
+          <span class="status-text" id="statusText">Ready to process</span>
+        </div>
+        <button class="btn-primary" id="processBtn" onclick="processTranscript()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Run Pipeline
+        </button>
+      </div>
+    </section>
+
+    <!-- ── Loading Overlay ── -->
+    <div class="loading-overlay" id="loadingOverlay" style="display:none;">
+      <div class="loading-card">
+        <div class="loading-ring">
+          <div class="loading-ring-inner"></div>
+          <svg class="loading-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <p class="loading-title">Processing your meeting…</p>
+        <p class="loading-sub">This may take 10–30 seconds</p>
+        <div class="loading-steps">
+          <div class="loading-step active" id="step1">
+            <div class="step-dot"></div>
+            <span>Extracting with Gemini AI…</span>
+          </div>
+          <div class="loading-step pending" id="step2">
+            <div class="step-dot"></div>
+            <span>Creating Jira tickets…</span>
+          </div>
+          <div class="loading-step pending" id="step3">
+            <div class="step-dot"></div>
+            <span>Posting to Slack…</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Results ── -->
+    <section id="resultsSection" style="display:none;">
+
+      <!-- Banner -->
+      <div class="result-banner" id="resultBanner">
+        <div class="banner-left">
+          <div class="banner-icon-wrap" id="bannerIconWrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div>
+            <p class="banner-title" id="bannerTitle">Pipeline Complete!</p>
+            <p class="banner-subtitle" id="bannerSubtitle"></p>
+          </div>
+        </div>
+        <div class="banner-meta" id="bannerMeta"></div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon stat-icon--purple">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          </div>
+          <div class="stat-val" id="statActionItems">0</div>
+          <div class="stat-lbl">Action Items</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon stat-icon--blue">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+          </div>
+          <div class="stat-val stat-val--blue" id="statJiraCreated">0</div>
+          <div class="stat-lbl">Jira Tickets</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon stat-icon--green">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <div class="stat-val stat-val--green" id="statDecisions">0</div>
+          <div class="stat-lbl">Decisions</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon stat-icon--amber">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <div class="stat-val" id="statSlack">–</div>
+          <div class="stat-lbl">Slack</div>
+        </div>
+      </div>
+
+      <!-- AI Summary -->
+      <div class="card result-card">
+        <div class="result-card-header">
+          <div class="result-card-icon-wrap rci--purple">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          </div>
+          <h3 class="result-card-title">AI Summary</h3>
+        </div>
+        <p class="summary-text" id="summaryText"></p>
+      </div>
+
+      <!-- Key Decisions -->
+      <div class="card result-card" id="decisionsCard" style="display:none;">
+        <div class="result-card-header">
+          <div class="result-card-icon-wrap rci--amber">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <h3 class="result-card-title">Key Decisions</h3>
+        </div>
+        <ul class="decisions-list" id="decisionsList"></ul>
+      </div>
+
+      <!-- Action Items & Jira -->
+      <div class="card result-card">
+        <div class="result-card-header">
+          <div class="result-card-icon-wrap rci--blue">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          </div>
+          <h3 class="result-card-title">Action Items & Jira Tickets</h3>
+        </div>
+        <div class="tickets-list" id="ticketsList"></div>
+      </div>
+
+      <!-- Raw JSON -->
+      <div class="card result-card">
+        <div class="result-card-header">
+          <div class="result-card-icon-wrap rci--gray">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          </div>
+          <h3 class="result-card-title">Raw JSON Response</h3>
+          <button class="btn-ghost btn-small" onclick="copyJson()" id="copyJsonBtn">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy
+          </button>
+        </div>
+        <pre class="json-output" id="jsonOutput"></pre>
+      </div>
+
+      <div class="reset-row">
+        <button class="btn-secondary" onclick="resetForm()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          Process Another Meeting
+        </button>
+      </div>
+
+    </section>
+
+    <!-- ── History ── -->
+    <section class="card" id="historySection" style="display:none; margin-top: 2rem;">
+      <div class="card-header">
+        <div class="card-header-left">
+          <div class="card-icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="12 8 12 12 14 14"/><path d="M3.05 11a9 9 0 1 1 .5 4"/><polyline points="3 16 3 11 8 11"/></svg>
+          </div>
+          <div>
+            <h2 class="card-title">Meeting History</h2>
+            <p class="card-subtitle">Last 20 processed meetings</p>
+          </div>
+        </div>
+        <button class="btn-ghost" onclick="loadHistory()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          Refresh
+        </button>
+      </div>
+      <div id="historyList" class="history-list"></div>
+    </section>
+
+  </main>
+
+  <!-- ══════════════════════════════════════ FOOTER -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <span class="footer-brand">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        MeetingBot AI
+      </span>
+      <span class="footer-sep">·</span>
+      <span>Built with FastAPI + Gemini</span>
+      <span class="footer-sep">·</span>
+      <span>Workflow Automation</span>
+    </div>
+  </footer>
+
+  <!-- FIX: path corrected to /static/ prefix -->
+  <script src="/static/app.js"></script>
+</body>
+</html>
